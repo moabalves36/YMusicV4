@@ -973,6 +973,8 @@ private fun DownloadFormat.badgeColor(): Color = when (this) {
     DownloadFormat.AUDIO_WEBM -> Color(0xFF00695C) // teal
     DownloadFormat.VIDEO_MP4 -> Color(0xFF6A1B9A) // purple
     DownloadFormat.VIDEO_WEBM -> Color(0xFFB23C17) // rust
+    DownloadFormat.FLAC -> Color(0xFF7B1FA2) // purple
+    DownloadFormat.WAV -> Color(0xFF00838F) // cyan
 }
 
 /** An epoch-millis instant as e.g. "Jul 31, 2026", in the device's time zone. */
