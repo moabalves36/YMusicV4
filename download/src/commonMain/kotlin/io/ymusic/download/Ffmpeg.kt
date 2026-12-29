@@ -65,6 +65,23 @@ class Ffmpeg(
         onProgressUs: ((Long) -> Unit)? = null,
     ) = run(m4aArgs(input, output, captions, metadata, cover), onProgressUs)
 
+    /** Encode audio as lossless FLAC, optionally embedding JPEG cover art. */
+    suspend fun toFlac(
+        input: String,
+        output: String,
+        cover: String? = null,
+        metadata: List<Pair<String, String>> = emptyList(),
+        onProgressUs: ((Long) -> Unit)? = null,
+    ) = run(flacArgs(input, output, cover, metadata), onProgressUs)
+
+    /** Decode audio to 24-bit PCM WAV, preserving the source sample rate. */
+    suspend fun toWav(
+        input: String,
+        output: String,
+        metadata: List<Pair<String, String>> = emptyList(),
+        onProgressUs: ((Long) -> Unit)? = null,
+    ) = run(wavArgs(input, output, metadata), onProgressUs)
+
     /** Opus → Ogg, stream-copied. Cover and lyrics are added afterward ([OggOpusTags]). */
     suspend fun toOpus(
         input: String,
@@ -145,6 +162,36 @@ class Ffmpeg(
 }
 
 // --- pure argv builders (unit-tested; ffmpeg not invoked) ------------------------------------------
+
+/** Encode audio as lossless FLAC with optional attached JPEG artwork. */
+internal fun flacArgs(
+    audio: String,
+    output: String,
+    cover: String?,
+    metadata: List<Pair<String, String>>,
+): List<String> = buildList {
+    add("-i"); add(audio.ffSpec())
+    if (cover != null) addAll(coverInputArgs(cover))
+    add("-map"); add("0:a:0")
+    if (cover != null) addAll(coverOutputArgs(inputIndex = 1))
+    add("-c:a"); add("flac")
+    addAll(metaArgs(metadata))
+    add("-f"); add("flac"); add(output.ffSpec())
+}
+
+/** Decode audio to 24-bit integer PCM; no forced resampling or artificial upsampling. */
+internal fun wavArgs(
+    audio: String,
+    output: String,
+    metadata: List<Pair<String, String>>,
+): List<String> = buildList {
+    add("-i"); add(audio.ffSpec())
+    add("-map"); add("0:a:0")
+    add("-c:a"); add("pcm_s24le")
+    addAll(metaArgs(metadata))
+    add("-f"); add("wav"); add(output.ffSpec())
+}
+
 
 /** best audio → mp3 (libmp3lame with [encoding], ID3v2.3), with an optional JPEG [cover] as the APIC picture. */
 internal fun mp3Args(

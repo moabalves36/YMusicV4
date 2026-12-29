@@ -22,6 +22,8 @@ import projectcommon.error.CodedError
 enum class DownloadFormat(val kind: DownloadKind, val fileExtension: String) {
     MP3(DownloadKind.AUDIO, "mp3"),
     M4A(DownloadKind.AUDIO, "m4a"),
+    FLAC(DownloadKind.AUDIO, "flac"),
+    WAV(DownloadKind.AUDIO, "wav"),
     /** Opus in Ogg. The name is persisted on tasks, so it outlives the container it was named for. */
     AUDIO_WEBM(DownloadKind.AUDIO, "opus"),
     VIDEO_WEBM(DownloadKind.VIDEO, "webm"),

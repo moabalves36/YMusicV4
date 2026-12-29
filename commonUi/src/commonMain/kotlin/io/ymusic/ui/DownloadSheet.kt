@@ -451,6 +451,8 @@ internal fun DownloadFormat.displayName(): String = when (this) {
     DownloadFormat.AUDIO_WEBM -> "Opus"
     DownloadFormat.VIDEO_WEBM -> "WebM"
     DownloadFormat.M4A -> "M4A"
+    DownloadFormat.FLAC -> "FLAC"
+    DownloadFormat.WAV -> "WAV"
     DownloadFormat.MP3 -> "MP3"
     DownloadFormat.VIDEO_MP4 -> "MP4"
 }
@@ -459,6 +461,8 @@ internal fun DownloadFormat.displayName(): String = when (this) {
 internal fun AudioOption.detail(): String = when (format) {
     DownloadFormat.AUDIO_WEBM -> stringResource(Res.string.download_webm_detail)
     DownloadFormat.M4A -> stringResource(Res.string.download_m4a_detail)
+    DownloadFormat.FLAC -> "Lossless FLAC"
+    DownloadFormat.WAV -> "PCM 24-bit"
     DownloadFormat.MP3 -> stringResource(Res.string.download_mp3_detail)
     DownloadFormat.VIDEO_WEBM, DownloadFormat.VIDEO_MP4 -> ""
 }

@@ -73,6 +73,25 @@ class FfmpegMuxArgsTest {
         assertEquals("xx", iso639_2("xx")) // off-catalogue → base code unchanged
     }
 
+    @Test
+    fun flac_encodes_losslessly_and_embeds_optional_cover() {
+        val args = flacArgs("/audio", "/out", "/cover.jpg", listOf("title" to "Song"))
+        assertTrue(args.containsSeq("-c:a", "flac"))
+        assertTrue(args.containsSeq("-map", "0:a:0"))
+        assertTrue(args.containsSeq("-disposition:v:0", "attached_pic"))
+        assertTrue(args.containsSeq("-metadata", "title=Song"))
+        assertTrue(args.containsSeq("-f", "flac"))
+    }
+
+    @Test
+    fun wav_uses_24_bit_pcm_without_cover_or_forced_resampling() {
+        val args = wavArgs("/audio", "/out", listOf("title" to "Song"))
+        assertTrue(args.containsSeq("-c:a", "pcm_s24le"))
+        assertTrue(args.containsSeq("-f", "wav"))
+        assertTrue(args.containsSeq("-metadata", "title=Song"))
+        assertTrue(args.none { it == "-ar" || it == "-disposition:v:0" })
+    }
+
     private fun List<String>.containsSeq(a: String, b: String): Boolean =
         indices.any { it + 1 < size && this[it] == a && this[it + 1] == b }
 }

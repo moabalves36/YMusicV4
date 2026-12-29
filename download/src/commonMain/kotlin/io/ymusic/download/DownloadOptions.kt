@@ -135,9 +135,22 @@ class DownloadOptions(
                 val kbps = Mp3Encoding.of(quality).kbps
                 AudioQualityOption(quality, bytesAt(kbps * 1000L, durationMs), kbps)
             }
+            val bestSource = FormatSelection.bestAudio(formats, AudioCodec.ANY)
+            val flac = bestSource?.let {
+                AudioOption(DownloadFormat.FLAC, listOf(AudioQualityOption(AudioQuality.BEST, it.clen)))
+            }
+            // Estimate: 48 kHz, stereo, 24-bit PCM. Actual output preserves source sample rate.
+            val wav = if (durationMs > 0) {
+                AudioOption(
+                    DownloadFormat.WAV,
+                    listOf(AudioQualityOption(AudioQuality.BEST, bytesAt(2_304_000L, durationMs))),
+                )
+            } else null
             return listOfNotNull(
                 streamOption(DownloadFormat.AUDIO_WEBM, formats, AudioCodec.OPUS),
                 m4a,
+                flac,
+                wav,
                 AudioOption(DownloadFormat.MP3, mp3),
             )
         }

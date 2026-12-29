@@ -1,0 +1,76 @@
+name: YMusic4.1 ARM64 APK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  FFMPEG_BUILD_REF: 47938f8121475cc7c26e13872b2a3a926226c6e6
+  NDK_VERSION: 28.2.13676358
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Checkout YMusicV4
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android NDK
+        run: |
+          yes | sdkmanager --install "ndk;$NDK_VERSION" "platforms;android-37.1"
+          echo "ANDROID_NDK_ROOT=$ANDROID_HOME/ndk/$NDK_VERSION" >> "$GITHUB_ENV"
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/$NDK_VERSION" >> "$GITHUB_ENV"
+
+      - name: Install FFmpeg dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            nasm yasm autoconf automake libtool pkg-config \
+            patchelf cmake ninja-build build-essential git
+
+      - name: Checkout FFmpeg build
+        run: |
+          git clone --recursive https://github.com/ymusic-io/ffmpeg-build.git ../ffmpeg-build
+          cd ../ffmpeg-build
+          git checkout "$FFMPEG_BUILD_REF"
+          git submodule update --init --recursive
+
+      - name: Build FFmpeg ARM64
+        run: |
+          cd ../ffmpeg-build
+          scripts/build-android.sh arm64-v8a
+
+      - name: Build YMusic4.1 APK ARM64
+        run: |
+          chmod +x ./gradlew
+          ./gradlew -Dio.ymusic.androidAbis=arm64-v8a :androidApp:assembleRelease
+
+      - name: Export APK
+        run: |
+          mkdir -p output
+          APK="$(find androidApp/build/outputs/apk/release -type f -name '*.apk' | head -n 1)"
+          test -n "$APK" || { echo "APK não encontrado"; exit 1; }
+          cp "$APK" output/YMusic4.1.apk
+          test -s output/YMusic4.1.apk
+          ls -lh output/YMusic4.1.apk
+
+      - name: Upload YMusic4.1.apk
+        uses: actions/upload-artifact@v4
+        with:
+          name: YMusic4.1
+          path: output/YMusic4.1.apk
+          if-no-files-found: error
+          retention-days: 7

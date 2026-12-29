@@ -959,6 +959,8 @@ private fun FormatBadge(format: DownloadFormat) {
 private fun DownloadFormat.badge(): String = when (this) {
     DownloadFormat.MP3 -> "MP3"
     DownloadFormat.M4A -> "M4A"
+    DownloadFormat.FLAC -> "FLAC"
+    DownloadFormat.WAV -> "WAV"
     DownloadFormat.AUDIO_WEBM -> "OPUS"
     DownloadFormat.VIDEO_WEBM -> "WEBM"
     DownloadFormat.VIDEO_MP4 -> "MP4"

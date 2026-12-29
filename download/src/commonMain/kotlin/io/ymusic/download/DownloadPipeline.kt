@@ -153,6 +153,10 @@ class DownloadPipeline(
             DownloadFormat.M4A -> withCover(task) { cover ->
                 ff.toM4a(audio.path, out.path, captions = subs, cover = cover, metadata = meta, onProgressUs = onFfProgress)
             }
+            DownloadFormat.FLAC -> withCover(task) { cover ->
+                ff.toFlac(audio.path, out.path, cover, meta, onFfProgress)
+            }
+            DownloadFormat.WAV -> ff.toWav(audio.path, out.path, meta, onFfProgress)
             DownloadFormat.AUDIO_WEBM -> {
                 ff.toOpus(audio.path, out.path, meta, onFfProgress)
                 outName = withOpusTags(task, out, streams.captions)
